@@ -10,18 +10,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ワリカン">
-<meta property="og:title" content="ワリカン">
-<meta property="og:description" content="グループでイベントごとの割り勘を管理するアプリ">
-<meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0f0f13;--surface:#1a1a22;--surface2:#22222e;--accent:#7c6af7;--accent2:#e86cba;--accent3:#4ecdc4;--text:#f0f0f5;--text2:#8888aa;--text3:#555568;--border:#2e2e3e;--danger:#f05555;--success:#4ecdc4;--radius:16px;--radius-sm:10px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:100px;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Hiragino Sans','Noto Sans JP',sans-serif;min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:100px;overflow-x:hidden}
 .app-header{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100;border-bottom:1px solid var(--border)}
 .app-title{font-size:20px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.back-btn{display:none;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:14px;font-family:inherit;cursor:pointer;padding:6px 10px;border-radius:8px;transition:background .2s}
-.back-btn:active{background:var(--surface)}
+.back-btn{display:none;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:14px;font-family:inherit;cursor:pointer;padding:6px 10px;border-radius:8px}
 .back-btn svg{width:16px;height:16px}
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(26,26,34,.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:200}
 .nav-btn{flex:1;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--text3);font-size:10px;font-family:inherit;cursor:pointer;transition:color .2s}
@@ -34,8 +30,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--surface2);color:var(--text2)}
 .chip.green{background:rgba(78,205,196,.15);color:var(--accent3)}
 .chip.purple{background:rgba(124,106,247,.15);color:var(--accent)}
-.chip.pink{background:rgba(232,108,186,.15);color:var(--accent2)}
-.fab{position:fixed;bottom:80px;right:calc(50% - 215px + 20px);width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:white;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(124,106,247,.4);transition:transform .15s,box-shadow .15s;z-index:150}
+.fab{position:fixed;bottom:80px;right:calc(50% - 215px + 20px);width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:white;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(124,106,247,.4);transition:transform .15s;z-index:150}
 .fab:active{transform:scale(.93)}
 @media(max-width:430px){.fab{right:20px}}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:flex-end;justify-content:center}
@@ -43,7 +38,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.34,1.56,.64,1)}
 @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
 .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
-.modal-title{font-size:18px;font-weight:900;margin-bottom:20px;letter-spacing:-.3px}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:20px}
 .form-group{margin-bottom:16px}
 .form-label{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;display:block}
 .form-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s;-webkit-appearance:none}
@@ -61,45 +56,42 @@ input[type=number]{-moz-appearance:textfield}
 .check-dot::after{content:'✓';font-size:10px;color:white;display:none}
 .member-check.selected .check-dot::after{display:block}
 .check-name{font-size:13px;font-weight:500}
-.btn-primary{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:white;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;transition:opacity .2s,transform .15s}
-.btn-primary:active{opacity:.85;transform:scale(.98)}
-.btn-danger{background:rgba(240,85,85,.15);color:var(--danger);border:1.5px solid rgba(240,85,85,.3);width:100%;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;transition:background .2s}
-.btn-danger:active{background:rgba(240,85,85,.25)}
-.btn-share{width:100%;padding:13px;background:rgba(124,106,247,.15);border:1.5px solid rgba(124,106,247,.4);border-radius:var(--radius-sm);color:var(--accent);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-share:active{background:rgba(124,106,247,.25)}
+.btn-primary{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:white;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;transition:opacity .2s}
+.btn-primary:active{opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-danger{background:rgba(240,85,85,.15);color:var(--danger);border:1.5px solid rgba(240,85,85,.3);width:100%;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px}
+.btn-share{width:100%;padding:13px;background:rgba(124,106,247,.15);border:1.5px solid rgba(124,106,247,.4);border-radius:var(--radius-sm);color:var(--accent);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
 .select-all-btn{font-size:12px;color:var(--accent);background:none;border:none;font-family:inherit;cursor:pointer;padding:4px 0;margin-bottom:8px;font-weight:600}
 .delete-btn-inline{background:rgba(240,85,85,.12);border:none;border-radius:8px;padding:6px 10px;color:var(--danger);font-size:12px;cursor:pointer;flex-shrink:0;font-family:inherit;font-weight:600}
-.delete-btn-inline:active{background:rgba(240,85,85,.25)}
-.list-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,background .2s}
-.list-item:active{border-color:var(--accent);background:rgba(124,106,247,.05)}
+.list-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+.list-item:active{border-color:var(--accent)}
 .list-item-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .expense-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
-.expense-icon{width:42px;height:42px;border-radius:12px;background:rgba(124,106,247,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .expense-info{flex:1;min-width:0}
 .expense-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .expense-payer{font-size:12px;color:var(--text2);margin-top:2px}
-.expense-amount{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--text);flex-shrink:0}
+.expense-amount{font-size:16px;font-weight:500;color:var(--text);flex-shrink:0;font-variant-numeric:tabular-nums}
 .settlement-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
 .settlement-item:last-child{border-bottom:none}
 .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
-.settlement-amount{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--success);margin-left:auto;flex-shrink:0}
+.settlement-amount{font-size:15px;font-weight:500;color:var(--success);margin-left:auto;flex-shrink:0}
 .balance-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
 .balance-row:last-child{border-bottom:none}
 .balance-name{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
-.balance-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
+.balance-val{font-size:14px;font-weight:500}
 .balance-val.pos{color:var(--success)}
 .balance-val.neg{color:var(--danger)}
 .balance-val.zero{color:var(--text3)}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
 .stat-label{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text2);text-transform:uppercase;margin-bottom:6px}
-.stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--accent)}
+.stat-val{font-size:20px;font-weight:500;color:var(--accent)}
 .tab-bar{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;margin-bottom:16px;gap:2px}
-.tab-btn{flex:1;padding:8px;background:none;border:none;border-radius:7px;color:var(--text2);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .2s,color .2s;letter-spacing:.3px}
+.tab-btn{flex:1;padding:8px;background:none;border:none;border-radius:7px;color:var(--text2);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
 .tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.group-code{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--accent);background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.3);border-radius:6px;padding:2px 8px;letter-spacing:2px}
+.group-code{font-size:13px;font-weight:500;color:var(--accent);background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.3);border-radius:6px;padding:2px 8px;letter-spacing:2px;font-variant-numeric:tabular-nums}
 .invite-code-box{background:var(--surface2);border:1.5px dashed var(--accent);border-radius:var(--radius-sm);padding:16px;text-align:center;margin-bottom:12px}
-.invite-code-text{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;letter-spacing:6px;color:var(--accent);margin:8px 0}
+.invite-code-text{font-size:28px;font-weight:500;letter-spacing:6px;color:var(--accent);margin:8px 0}
 .invite-code-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3)}
 .join-banner{background:linear-gradient(135deg,rgba(124,106,247,.15),rgba(232,108,186,.15));border:1.5px solid rgba(124,106,247,.4);border-radius:var(--radius);padding:20px;margin-bottom:16px;text-align:center}
 .join-banner-title{font-size:18px;font-weight:900;margin-bottom:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -107,6 +99,10 @@ input[type=number]{-moz-appearance:textfield}
 .empty{text-align:center;padding:48px 20px;color:var(--text3)}
 .empty-icon{font-size:48px;margin-bottom:12px}
 .empty-text{font-size:14px;line-height:1.7}
+.loading{text-align:center;padding:48px 20px;color:var(--text3);font-size:14px}
+.realtime-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--accent3);font-weight:600;margin-bottom:12px}
+.realtime-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:10px 20px;font-size:13px;font-weight:600;color:var(--text);z-index:500;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -124,8 +120,15 @@ input[type=number]{-moz-appearance:textfield}
 
 <div id="pageHome" class="page active">
   <div id="joinBannerHome"></div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:4px">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">グループコードで参加</div>
+    <div style="display:flex;gap:8px">
+      <input class="form-input" id="homeJoinCode" placeholder="例：AB3K7X" type="text" maxlength="6" style="flex:1;text-transform:uppercase;letter-spacing:3px;font-size:16px;padding:10px 12px">
+      <button type="button" data-action="home-join" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:white;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;padding:10px 16px;white-space:nowrap">参加</button>
+    </div>
+  </div>
   <p class="section-title">グループ一覧</p>
-  <div id="groupList"></div>
+  <div id="groupList"><div class="loading">読み込み中...</div></div>
 </div>
 
 <div id="pageGroup" class="page">
@@ -134,6 +137,7 @@ input[type=number]{-moz-appearance:textfield}
 </div>
 
 <div id="pageGroupSettings" class="page">
+  <div class="realtime-badge"><span class="realtime-dot"></span>リアルタイム同期中</div>
   <p class="section-title" style="margin-top:4px">メンバー</p>
   <div id="groupMemberList"></div>
   <button type="button" class="btn-primary" data-action="open-add-member-modal">＋ メンバーを手動追加</button>
@@ -144,6 +148,7 @@ input[type=number]{-moz-appearance:textfield}
 </div>
 
 <div id="pageEvent" class="page">
+  <div class="realtime-badge"><span class="realtime-dot"></span>リアルタイム同期中</div>
   <div class="tab-bar">
     <button class="tab-btn active" data-action="tab" data-tab="expenses">支出</button>
     <button class="tab-btn" data-action="tab" data-tab="balances">収支</button>
@@ -271,7 +276,7 @@ input[type=number]{-moz-appearance:textfield}
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title">📋 メモ出力</div>
-    <textarea id="memoText" style="width:100%;height:320px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;color:var(--text);font-size:12px;font-family:'DM Mono',monospace;line-height:1.7;outline:none;resize:none;-webkit-appearance:none" readonly></textarea>
+    <textarea id="memoText" style="width:100%;height:320px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;color:var(--text);font-size:12px;line-height:1.7;outline:none;resize:none;-webkit-appearance:none" readonly></textarea>
     <button type="button" class="btn-share" data-action="copy-memo" style="margin-top:12px">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
       メモをコピー
@@ -281,255 +286,424 @@ input[type=number]{-moz-appearance:textfield}
 </div>
 
 <script>
-const COLORS=['#7c6af7','#e86cba','#4ecdc4','#f7a446','#f05555','#55d48b','#4ab3f4','#f7e046','#a78bfa','#fb7185'];
-const ICONS=['🍺','🍣','🚗','🎫','🏨','🍜','🎮','🎤','⚽','🎂'];
+// ── Supabase 初期化 ──────────────────────
+const SUPABASE_URL = 'https://xqobfuoxqzjnrapquxod.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_RtbUBSi5r87aXj6Y2NRP1w_ZNKZPJoG';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let state=JSON.parse(localStorage.getItem('warikan_v3')||'null')||{groups:[],nextId:1};
-let currentPage='home',currentGroupId=null,currentEventId=null,currentTab='expenses';
+// ── 定数 ────────────────────────────────
+const COLORS = ['#7c6af7','#e86cba','#4ecdc4','#f7a446','#f05555','#55d48b','#4ab3f4','#f7e046','#a78bfa','#fb7185'];
 
-function save(){localStorage.setItem('warikan_v3',JSON.stringify(state));}
-function uid(){return state.nextId++;}
-function cg(){return state.groups.find(g=>g.id===currentGroupId);}
-function ce(){const g=cg();return g?g.events.find(e=>e.id===currentEventId):null;}
+// ── State ────────────────────────────────
+let currentPage    = 'home';
+let currentGroupId = null;
+let currentEventId = null;
+let currentTab     = 'expenses';
+let groupCache     = {};   // groupId -> {group, members, events}
+let eventCache     = {};   // eventId -> {event, members, expenses}
+let realtimeSubs   = [];
 
-document.addEventListener('click',function(e){
-  const t=e.target;
-  const mc=t.closest('.member-check');
-  if(mc){mc.classList.toggle('selected');return;}
-  if(t.classList.contains('select-all-btn')){
-    const grid=document.getElementById(t.dataset.grid);
-    if(!grid)return;
-    const all=grid.querySelectorAll('.member-check');
-    const allSel=[...all].every(el=>el.classList.contains('selected'));
-    all.forEach(el=>el.classList.toggle('selected',!allSel));
+// ── イベント委譲 ─────────────────────────
+document.addEventListener('click', function(e) {
+  const t = e.target;
+  const mc = t.closest('.member-check');
+  if (mc) { mc.classList.toggle('selected'); return; }
+  if (t.classList.contains('select-all-btn')) {
+    const grid = document.getElementById(t.dataset.grid);
+    if (!grid) return;
+    const all = grid.querySelectorAll('.member-check');
+    const allSel = [...all].every(el => el.classList.contains('selected'));
+    all.forEach(el => el.classList.toggle('selected', !allSel));
     return;
   }
-  const li=t.closest('.list-item');
-  if(li&&!t.closest('button')){
-    const gid=li.dataset.groupId,eid=li.dataset.eventId;
-    if(eid)openEvent(+eid);
-    else if(gid)openGroup(+gid);
+  const li = t.closest('.list-item');
+  if (li && !t.closest('button')) {
+    const gid = li.dataset.groupId, eid = li.dataset.eventId;
+    if (eid) openEvent(eid);
+    else if (gid) openGroup(gid);
     return;
   }
-  const btn=t.closest('[data-action]');
-  if(!btn)return;
-  const a=btn.dataset.action;
-  if(a==='fab')onFab();
-  else if(a==='back')goBack();
-  else if(a==='nav-home')navigate('home');
-  else if(a==='nav-group-events')navigate('group');
-  else if(a==='nav-group-settings')navigate('groupSettings');
-  else if(a==='tab')switchTab(btn.dataset.tab);
-  else if(a==='close-modal')closeModal(btn.dataset.modal);
-  else if(a==='create-group')createGroup();
-  else if(a==='delete-group-confirm')deleteGroupConfirm();
-  else if(a==='create-event')createEvent();
-  else if(a==='delete-event')deleteEvent(+btn.dataset.id);
-  else if(a==='add-expense')addExpense();
-  else if(a==='delete-expense')deleteExpense(+btn.dataset.id);
-  else if(a==='open-add-member-modal')openModal('addMemberModal');
-  else if(a==='add-member')addMember();
-  else if(a==='delete-member')deleteMember(+btn.dataset.id);
-  else if(a==='copy-invite')copyInviteLink(btn.dataset.code);
-  else if(a==='share-invite')shareInviteLink(btn.dataset.code);
-  else if(a==='regenerate-invite')regenerateCode();
-  else if(a==='open-join-modal')openJoinGroupModal(btn.dataset.code);
-  else if(a==='join-group')joinGroup();
-  else if(a==='open-memo')openMemo();
-  else if(a==='copy-memo')copyMemo();
+  const btn = t.closest('[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  if      (a==='fab')                   onFab();
+  else if (a==='back')                  goBack();
+  else if (a==='nav-home')              navigate('home');
+  else if (a==='nav-group-events')      navigate('group');
+  else if (a==='nav-group-settings')    navigate('groupSettings');
+  else if (a==='tab')                   switchTab(btn.dataset.tab);
+  else if (a==='close-modal')           closeModal(btn.dataset.modal);
+  else if (a==='create-group')          createGroup();
+  else if (a==='delete-group-confirm')  deleteGroupConfirm();
+  else if (a==='create-event')          createEvent();
+  else if (a==='delete-event')          deleteEvent(btn.dataset.id);
+  else if (a==='add-expense')           addExpense();
+  else if (a==='delete-expense')        deleteExpense(btn.dataset.id);
+  else if (a==='open-add-member-modal') openModal('addMemberModal');
+  else if (a==='add-member')            addMember();
+  else if (a==='delete-member')         deleteMember(btn.dataset.id);
+  else if (a==='copy-invite')           copyInviteLink(btn.dataset.code);
+  else if (a==='share-invite')          shareInviteLink(btn.dataset.code);
+  else if (a==='regenerate-invite')     regenerateCode();
+  else if (a==='open-join-modal')       openJoinGroupModal(btn.dataset.code);
+  else if (a==='home-join')             homeJoin();
+  else if (a==='join-group')            joinGroup();
+  else if (a==='open-memo')             openMemo();
+  else if (a==='copy-memo')             copyMemo();
+});
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
 });
 
-document.querySelectorAll('.modal-overlay').forEach(o=>{
-  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
-});
+// ── ナビゲーション ───────────────────────
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const backBtn = document.getElementById('backBtn');
+  const fab     = document.getElementById('fabBtn');
+  const navHome = document.getElementById('navHome');
+  const navEv   = document.getElementById('navGroupEvents');
+  const navSet  = document.getElementById('navGroupSettings');
+  backBtn.style.display='none'; fab.style.display='flex';
+  navHome.style.display=''; navEv.style.display='none'; navSet.style.display='none';
 
-function navigate(page){
-  currentPage=page;
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  const backBtn=document.getElementById('backBtn');
-  const fab=document.getElementById('fabBtn');
-  const navHome=document.getElementById('navHome');
-  const navEv=document.getElementById('navGroupEvents');
-  const navSet=document.getElementById('navGroupSettings');
-  backBtn.style.display='none';
-  fab.style.display='flex';
-  navHome.style.display='';
-  navEv.style.display='none';
-  navSet.style.display='none';
-
-  if(page==='home'){
+  if (page==='home') {
     document.getElementById('pageHome').classList.add('active');
     navHome.classList.add('active');
     document.getElementById('headerTitle').textContent='ワリカン';
-    renderGroupList();
-  }else if(page==='group'){
+    loadGroups();
+  } else if (page==='group') {
     document.getElementById('pageGroup').classList.add('active');
-    document.getElementById('headerTitle').textContent=cg()?cg().name:'イベント';
-    navEv.style.display='';navSet.style.display='';navEv.classList.add('active');
-    renderEventList();
-  }else if(page==='groupSettings'){
+    navEv.style.display=''; navSet.style.display=''; navEv.classList.add('active');
+    const g = groupCache[currentGroupId]?.group;
+    document.getElementById('headerTitle').textContent = g ? g.name : 'イベント';
+    loadEvents();
+    subscribeGroup();
+  } else if (page==='groupSettings') {
     document.getElementById('pageGroupSettings').classList.add('active');
-    document.getElementById('headerTitle').textContent=cg()?cg().name:'メンバー';
-    navEv.style.display='';navSet.style.display='';navSet.classList.add('active');
+    navEv.style.display=''; navSet.style.display=''; navSet.classList.add('active');
     fab.style.display='none';
-    renderGroupMemberList();renderGroupInviteSection();
-  }else if(page==='event'){
+    const g = groupCache[currentGroupId]?.group;
+    document.getElementById('headerTitle').textContent = g ? g.name : 'メンバー';
+    loadMembers();
+    renderGroupInviteSection();
+  } else if (page==='event') {
     document.getElementById('pageEvent').classList.add('active');
-    document.getElementById('headerTitle').textContent=ce()?ce().name:'イベント';
     backBtn.style.display='flex';
-    navEv.style.display='';navSet.style.display='';
+    navEv.style.display=''; navSet.style.display='';
+    const ev = eventCache[currentEventId]?.event;
+    document.getElementById('headerTitle').textContent = ev ? ev.name : 'イベント';
+    subscribeEvent();
     switchTab(currentTab);
   }
 }
 
-function openGroup(id){currentGroupId=id;currentTab='expenses';navigate('group');}
-function openEvent(id){currentEventId=id;currentTab='expenses';navigate('event');}
-function goBack(){if(currentPage==='event')navigate('group');else navigate('home');}
-function onFab(){
-  if(currentPage==='home'){openModal('addGroupModal');}
-  if(currentPage==='group'){prepareEventModal();openModal('addEventModal');}
-  if(currentPage==='event'){prepareExpenseModal();openModal('addExpenseModal');}
+function openGroup(id) { currentGroupId=id; currentTab='expenses'; navigate('group'); }
+function openEvent(id) { currentEventId=id; currentTab='expenses'; navigate('event'); }
+function goBack() { if (currentPage==='event') navigate('group'); else navigate('home'); }
+function onFab() {
+  if (currentPage==='home')  { openModal('addGroupModal'); }
+  if (currentPage==='group') { prepareEventModal(); openModal('addEventModal'); }
+  if (currentPage==='event') { prepareExpenseModal(); openModal('addExpenseModal'); }
 }
-function openModal(id){document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-function switchTab(tab){
-  currentTab=tab;
-  const tabs=['expenses','balances','settlement'];
-  tabs.forEach(t=>{document.getElementById('tab'+t[0].toUpperCase()+t.slice(1)).style.display=t===tab?'block':'none';});
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===tab));
-  if(tab==='expenses')renderExpenses();
-  if(tab==='balances')renderBalances();
-  if(tab==='settlement')renderSettlement();
+function switchTab(tab) {
+  currentTab = tab;
+  const tabs = ['expenses','balances','settlement'];
+  tabs.forEach(t => { document.getElementById('tab'+t[0].toUpperCase()+t.slice(1)).style.display = t===tab?'block':'none'; });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', tabs[i]===tab));
+  if (tab==='expenses')   renderExpenses();
+  if (tab==='balances')   renderBalances();
+  if (tab==='settlement') renderSettlement();
 }
 
-function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:6},()=>c[Math.floor(Math.random()*c.length)]).join('');}
+// ── リアルタイム購読 ─────────────────────
+function unsubscribeAll() {
+  realtimeSubs.forEach(s => sb.removeChannel(s));
+  realtimeSubs = [];
+}
 
-function createGroup(){
-  const name=document.getElementById('newGroupName').value.trim();
-  if(!name){showToast('グループ名を入力してください');return;}
-  const g={id:uid(),name,code:genCode(),members:[],events:[],nextMemberId:1};
-  state.groups.unshift(g);save();
+function subscribeGroup() {
+  unsubscribeAll();
+  const ch = sb.channel('group-'+currentGroupId)
+    .on('postgres_changes', {event:'*', schema:'public', table:'members', filter:'group_id=eq.'+currentGroupId}, () => loadMembers())
+    .on('postgres_changes', {event:'*', schema:'public', table:'events',  filter:'group_id=eq.'+currentGroupId}, () => loadEvents())
+    .subscribe();
+  realtimeSubs.push(ch);
+}
+
+function subscribeEvent() {
+  unsubscribeAll();
+  const ch = sb.channel('event-'+currentEventId)
+    .on('postgres_changes', {event:'*', schema:'public', table:'expenses', filter:'event_id=eq.'+currentEventId}, () => loadExpenses())
+    .on('postgres_changes', {event:'*', schema:'public', table:'expense_members'}, () => loadExpenses())
+    .subscribe();
+  realtimeSubs.push(ch);
+}
+
+// ── Groups ───────────────────────────────
+function genCode() {
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:6},()=>c[Math.floor(Math.random()*c.length)]).join('');
+}
+
+async function loadGroups() {
+  const el = document.getElementById('groupList');
+  el.innerHTML = '<div class="loading">読み込み中...</div>';
+  const {data,error} = await sb.from('groups').select('*').order('created_at',{ascending:false});
+  if (error) { el.innerHTML='<div class="empty"><div class="empty-text">読み込みエラー</div></div>'; return; }
+  // キャッシュ更新
+  data.forEach(g => { if (!groupCache[g.id]) groupCache[g.id]={group:g,members:[],events:[]}; else groupCache[g.id].group=g; });
+  renderGroupList(data);
+}
+
+function renderGroupList(groups) {
+  const el = document.getElementById('groupList');
+  if (!groups.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">グループがありません<br>＋ ボタンから作成してください</div></div>';
+    return;
+  }
+  el.innerHTML = groups.map(g => {
+    const cache = groupCache[g.id] || {};
+    const mCount = (cache.members||[]).length;
+    const eCount = (cache.events||[]).length;
+    return '<div class="list-item" data-group-id="'+g.id+'"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:16px;font-weight:700">'+g.name+'</div><span class="group-code">'+g.code+'</span></div><div class="list-item-meta"><span class="chip purple">'+mCount+'名</span><span class="chip">'+eCount+'イベント</span></div></div>';
+  }).join('');
+}
+
+async function createGroup() {
+  const name = document.getElementById('newGroupName').value.trim();
+  if (!name) { showToast('グループ名を入力してください'); return; }
+  const btn = document.querySelector('[data-action="create-group"]');
+  btn.disabled=true; btn.textContent='作成中...';
+  const {data,error} = await sb.from('groups').insert({name, code:genCode()}).select().single();
+  btn.disabled=false; btn.textContent='作成';
+  if (error) { showToast('エラーが発生しました'); return; }
+  groupCache[data.id] = {group:data, members:[], events:[]};
   document.getElementById('newGroupName').value='';
-  closeModal('addGroupModal');openGroup(g.id);
-}
-function deleteGroupConfirm(){
-  const g=cg();if(!g)return;
-  if(!confirm('「'+g.name+'」を削除しますか？\nイベントや支出データもすべて消えます。'))return;
-  state.groups=state.groups.filter(x=>x.id!==currentGroupId);save();navigate('home');
-}
-function renderGroupList(){
-  const el=document.getElementById('groupList');
-  if(!state.groups.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">グループがありません<br>＋ ボタンから作成してください</div></div>';return;}
-  el.innerHTML=state.groups.map(g=>{
-    const total=g.events.reduce((s,ev)=>s+ev.expenses.reduce((ss,ex)=>ss+ex.amount,0),0);
-    return '<div class="list-item" data-group-id="'+g.id+'"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:16px;font-weight:700">'+g.name+'</div><span class="group-code">'+g.code+'</span></div><div class="list-item-meta"><span class="chip purple">'+g.members.length+'名</span><span class="chip">'+g.events.length+'イベント</span><span class="chip green">¥'+total.toLocaleString()+'</span></div></div>';
-  }).join('');
+  closeModal('addGroupModal');
+  openGroup(data.id);
 }
 
-function addMember(){
-  const g=cg();if(!g)return;
-  const name=document.getElementById('newMemberName').value.trim();
-  if(!name){showToast('名前を入力してください');return;}
-  if(g.members.find(m=>m.name===name)){showToast('「'+name+'」はすでに登録済みです');return;}
-  g.members.push({id:g.nextMemberId++,name,color:COLORS[g.members.length%COLORS.length]});
-  save();document.getElementById('newMemberName').value='';closeModal('addMemberModal');renderGroupMemberList();
-}
-function deleteMember(id){
-  const g=cg();if(!g||!confirm('削除しますか？'))return;
-  g.members=g.members.filter(m=>m.id!==id);
-  g.events.forEach(ev=>{ev.members=ev.members.filter(mid=>mid!==id);ev.expenses=ev.expenses.filter(ex=>ex.payerId!==id);ev.expenses.forEach(ex=>{ex.members=ex.members.filter(mid=>mid!==id);});});
-  save();renderGroupMemberList();
-}
-function renderGroupMemberList(){
-  const g=cg();const el=document.getElementById('groupMemberList');
-  if(!g||!g.members.length){el.innerHTML='<div class="empty" style="padding:24px 0"><div class="empty-icon">👤</div><div class="empty-text">メンバーがいません</div></div>';return;}
-  el.innerHTML=g.members.map(m=>'<div class="expense-item"><div class="avatar" style="background:'+m.color+'22;color:'+m.color+';width:42px;height:42px;font-size:16px">'+m.name[0]+'</div><div class="expense-info"><div class="expense-name">'+m.name+'</div></div><button class="delete-btn-inline" data-action="delete-member" data-id="'+m.id+'">削除</button></div>').join('');
+async function deleteGroupConfirm() {
+  const g = groupCache[currentGroupId]?.group;
+  if (!g || !confirm('「'+g.name+'」を削除しますか？\nすべてのデータが消えます。')) return;
+  await sb.from('groups').delete().eq('id', currentGroupId);
+  delete groupCache[currentGroupId];
+  navigate('home');
 }
 
-function prepareEventModal(){
-  const g=cg();if(!g)return;
-  document.getElementById('newEventDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('eventMemberGrid').innerHTML=g.members.map(m=>memberCheckHtml(m,true)).join('');
-}
-function createEvent(){
-  const g=cg();if(!g)return;
-  const name=document.getElementById('newEventName').value.trim();
-  const date=document.getElementById('newEventDate').value;
-  if(!name){showToast('イベント名を入力してください');return;}
-  const members=selectedIds('eventMemberGrid');
-  if(!members.length){showToast('メンバーを選択してください');return;}
-  g.events.unshift({id:uid(),name,date,members,expenses:[]});save();
-  document.getElementById('newEventName').value='';closeModal('addEventModal');renderEventList();
-}
-function deleteEvent(id){
-  const g=cg();if(!g||!confirm('このイベントを削除しますか？'))return;
-  g.events=g.events.filter(e=>e.id!==id);save();navigate('group');
-}
-function renderEventList(){
-  const g=cg();const el=document.getElementById('eventList');if(!g)return;
-  if(!g.events.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">イベントがありません<br>＋ ボタンから作成してください</div></div>';return;}
-  el.innerHTML=g.events.map(ev=>{
-    const total=ev.expenses.reduce((s,e)=>s+e.amount,0);
-    const per=ev.members.length?Math.ceil(total/ev.members.length):0;
-    const names=ev.members.map(id=>g.members.find(m=>m.id===id)?.name||'?').join('・');
-    return '<div class="list-item" data-event-id="'+ev.id+'"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:16px;font-weight:700">'+ev.name+'</div><span style="font-family:\'DM Mono\',monospace;font-size:18px;font-weight:500;color:var(--accent)">¥'+total.toLocaleString()+'</span></div><div class="list-item-meta"><span class="chip">'+(ev.date||'日付未設定')+'</span><span class="chip purple">'+ev.members.length+'名</span><span class="chip green">1人 ¥'+per.toLocaleString()+'</span></div><div style="font-size:11px;color:var(--text3);margin-top:6px">'+names+'</div></div>';
-  }).join('');
+// ── Members ──────────────────────────────
+async function loadMembers() {
+  const {data,error} = await sb.from('members').select('*').eq('group_id', currentGroupId).order('created_at');
+  if (error) return;
+  if (!groupCache[currentGroupId]) groupCache[currentGroupId]={group:{},members:[],events:[]};
+  groupCache[currentGroupId].members = data;
+  renderGroupMemberList(data);
 }
 
-function prepareExpenseModal(){
-  const g=cg(),ev=ce();if(!g||!ev)return;
-  const members=ev.members.map(id=>g.members.find(m=>m.id===id)).filter(Boolean);
-  document.getElementById('newExpPayer').innerHTML=members.map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join('');
-  document.getElementById('expMemberGrid').innerHTML=members.map(m=>memberCheckHtml(m,true)).join('');
-  document.getElementById('newExpName').value='';document.getElementById('newExpAmount').value='';
-}
-function addExpense(){
-  const ev=ce();if(!ev)return;
-  const name=document.getElementById('newExpName').value.trim();
-  const amount=parseInt(document.getElementById('newExpAmount').value);
-  const payerId=+document.getElementById('newExpPayer').value;
-  const members=selectedIds('expMemberGrid');
-  if(!name||!amount||isNaN(amount)||amount<=0){showToast('名前と金額を入力してください');return;}
-  if(!members.length){showToast('対象メンバーを選択してください');return;}
-  ev.expenses.push({id:uid(),name,amount,payerId,members});save();closeModal('addExpenseModal');renderExpenses();
-}
-function deleteExpense(id){
-  const ev=ce();if(!ev)return;
-  ev.expenses=ev.expenses.filter(e=>e.id!==id);save();renderExpenses();
-}
-function renderExpenses(){
-  const g=cg(),ev=ce();const el=document.getElementById('tabExpenses');if(!ev)return;
-  const total=ev.expenses.reduce((s,e)=>s+e.amount,0);
-  const per=ev.members.length?Math.ceil(total/ev.members.length):0;
-  let html='<div class="stats-grid"><div class="stat-card"><div class="stat-label">合計金額</div><div class="stat-val">¥'+total.toLocaleString()+'</div></div><div class="stat-card"><div class="stat-label">1人あたり</div><div class="stat-val">¥'+per.toLocaleString()+'</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><p class="section-title" style="margin:0">支出一覧</p><button class="delete-btn-inline" style="background:rgba(240,85,85,.1);color:var(--danger)" data-action="delete-event" data-id="'+ev.id+'">イベント削除</button></div>';
-  if(!ev.expenses.length){html+='<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">支出がありません<br>＋ ボタンから追加</div></div>';}
-  else{html+=ev.expenses.map((ex)=>{const payer=g.members.find(m=>m.id===ex.payerId);return '<div class="expense-item"><div class="expense-info"><div class="expense-name">'+ex.name+'</div><div class="expense-payer">💳 '+(payer?.name||'不明')+' · '+ex.members.length+'名で割り勘</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0"><div class="expense-amount">¥'+ex.amount.toLocaleString()+'</div><button class="delete-btn-inline" data-action="delete-expense" data-id="'+ex.id+'">削除</button></div></div>';}).join('');}
-  el.innerHTML=html;
+function renderGroupMemberList(members) {
+  const el = document.getElementById('groupMemberList');
+  if (!members.length) {
+    el.innerHTML='<div class="empty" style="padding:24px 0"><div class="empty-icon">👤</div><div class="empty-text">メンバーがいません</div></div>';
+    return;
+  }
+  el.innerHTML = members.map(m =>
+    '<div class="expense-item"><div class="avatar" style="background:'+m.color+'22;color:'+m.color+';width:42px;height:42px;font-size:16px">'+m.name[0]+'</div><div class="expense-info"><div class="expense-name">'+m.name+'</div></div><button class="delete-btn-inline" data-action="delete-member" data-id="'+m.id+'">削除</button></div>'
+  ).join('');
 }
 
-function calcBalances(ev){
-  const paid={},owed={};
-  ev.members.forEach(id=>{paid[id]=0;owed[id]=0;});
-  ev.expenses.forEach(ex=>{
-    if(paid[ex.payerId]!==undefined)paid[ex.payerId]+=ex.amount;
-    const share=ex.amount/ex.members.length;
-    ex.members.forEach(id=>{if(owed[id]!==undefined)owed[id]+=share;});
+async function addMember() {
+  const name = document.getElementById('newMemberName').value.trim();
+  if (!name) { showToast('名前を入力してください'); return; }
+  const members = groupCache[currentGroupId]?.members || [];
+  if (members.find(m => m.name===name)) { showToast('「'+name+'」はすでに登録済みです'); return; }
+  const color = COLORS[members.length % COLORS.length];
+  const btn = document.querySelector('[data-action="add-member"]');
+  btn.disabled=true;
+  const {error} = await sb.from('members').insert({group_id:currentGroupId, name, color});
+  btn.disabled=false;
+  if (error) { showToast('エラーが発生しました'); return; }
+  document.getElementById('newMemberName').value='';
+  closeModal('addMemberModal');
+  await loadMembers();
+}
+
+async function deleteMember(id) {
+  if (!confirm('削除しますか？')) return;
+  await sb.from('members').delete().eq('id', id);
+  await loadMembers();
+}
+
+// ── Events ───────────────────────────────
+async function loadEvents() {
+  const {data,error} = await sb.from('events').select('*, event_members(member_id), expenses(id, amount)').eq('group_id', currentGroupId).order('created_at',{ascending:false});
+  if (error) return;
+  if (!groupCache[currentGroupId]) groupCache[currentGroupId]={group:{},members:[],events:[]};
+  groupCache[currentGroupId].events = data;
+  data.forEach(ev => {
+    if (!eventCache[ev.id]) eventCache[ev.id]={event:ev, members:[], expenses:[]};
+    else eventCache[ev.id].event = ev;
   });
-  const balance={};ev.members.forEach(id=>{balance[id]=paid[id]-owed[id];});return balance;
+  renderEventList(data);
 }
-function renderBalances(){
-  const g=cg(),ev=ce();const el=document.getElementById('tabBalances');if(!ev)return;
-  const balance=calcBalances(ev);
-  el.innerHTML='<div class="section-title">各自の収支</div><div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px 16px">'+
-    ev.members.map(id=>{const m=g.members.find(m=>m.id===id);const b=Math.round(balance[id]);const cls=b>0?'pos':b<0?'neg':'zero';return '<div class="balance-row"><div class="balance-name"><div class="avatar" style="width:28px;height:28px;font-size:11px;background:'+m?.color+'22;color:'+m?.color+'">'+m?.name[0]+'</div>'+m?.name+'</div><div class="balance-val '+cls+'">'+(b>0?'+':'')+'¥'+b.toLocaleString()+'</div></div>';}).join('')+
+
+function renderEventList(events) {
+  const el = document.getElementById('eventList');
+  if (!events.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">イベントがありません<br>＋ ボタンから作成してください</div></div>';
+    return;
+  }
+  const members = groupCache[currentGroupId]?.members || [];
+  el.innerHTML = events.map(ev => {
+    const total = (ev.expenses||[]).reduce((s,e)=>s+e.amount,0);
+    const mCount = (ev.event_members||[]).length;
+    const per = mCount ? Math.ceil(total/mCount) : 0;
+    const names = (ev.event_members||[]).map(em => members.find(m=>m.id===em.member_id)?.name||'?').join('・');
+    return '<div class="list-item" data-event-id="'+ev.id+'"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:16px;font-weight:700">'+ev.name+'</div><span style="font-size:18px;font-weight:500;color:var(--accent)">¥'+total.toLocaleString()+'</span></div><div class="list-item-meta"><span class="chip">'+(ev.date||'日付未設定')+'</span><span class="chip purple">'+mCount+'名</span><span class="chip green">1人 ¥'+per.toLocaleString()+'</span></div><div style="font-size:11px;color:var(--text3);margin-top:6px">'+names+'</div></div>';
+  }).join('');
+}
+
+function prepareEventModal() {
+  document.getElementById('newEventDate').value = new Date().toISOString().slice(0,10);
+  const members = groupCache[currentGroupId]?.members || [];
+  document.getElementById('eventMemberGrid').innerHTML = members.map(m => memberCheckHtml(m,true)).join('');
+}
+
+async function createEvent() {
+  const name = document.getElementById('newEventName').value.trim();
+  const date = document.getElementById('newEventDate').value;
+  if (!name) { showToast('イベント名を入力してください'); return; }
+  const memberIds = selectedIds('eventMemberGrid');
+  if (!memberIds.length) { showToast('メンバーを選択してください'); return; }
+  const btn = document.querySelector('[data-action="create-event"]');
+  btn.disabled=true; btn.textContent='作成中...';
+  const {data:ev, error} = await sb.from('events').insert({group_id:currentGroupId, name, date}).select().single();
+  if (error) { btn.disabled=false; btn.textContent='作成'; showToast('エラーが発生しました'); return; }
+  await sb.from('event_members').insert(memberIds.map(mid => ({event_id:ev.id, member_id:mid})));
+  btn.disabled=false; btn.textContent='作成';
+  document.getElementById('newEventName').value='';
+  closeModal('addEventModal');
+  await loadEvents();
+}
+
+async function deleteEvent(id) {
+  if (!confirm('このイベントを削除しますか？')) return;
+  await sb.from('events').delete().eq('id', id);
+  navigate('group');
+}
+
+// ── Expenses ─────────────────────────────
+async function loadExpenses() {
+  const {data,error} = await sb.from('expenses').select('*, expense_members(member_id)').eq('event_id', currentEventId).order('created_at');
+  if (error) return;
+  if (!eventCache[currentEventId]) eventCache[currentEventId]={event:{},members:[],expenses:[]};
+  eventCache[currentEventId].expenses = data;
+  if (currentTab==='expenses')   renderExpenses();
+  if (currentTab==='balances')   renderBalances();
+  if (currentTab==='settlement') renderSettlement();
+}
+
+async function loadEventMembers() {
+  const {data} = await sb.from('event_members').select('member_id').eq('event_id', currentEventId);
+  const memberIds = (data||[]).map(r=>r.member_id);
+  const allMembers = groupCache[currentGroupId]?.members || [];
+  const members = allMembers.filter(m => memberIds.includes(m.id));
+  if (!eventCache[currentEventId]) eventCache[currentEventId]={event:{},members:[],expenses:[]};
+  eventCache[currentEventId].members = members;
+  return members;
+}
+
+function prepareExpenseModal() {
+  const members = eventCache[currentEventId]?.members || [];
+  document.getElementById('newExpPayer').innerHTML = members.map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join('');
+  document.getElementById('expMemberGrid').innerHTML = members.map(m=>memberCheckHtml(m,true)).join('');
+  document.getElementById('newExpName').value='';
+  document.getElementById('newExpAmount').value='';
+}
+
+async function addExpense() {
+  const name   = document.getElementById('newExpName').value.trim();
+  const amount = parseInt(document.getElementById('newExpAmount').value);
+  const payerId = document.getElementById('newExpPayer').value;
+  const memberIds = selectedIds('expMemberGrid');
+  if (!name||!amount||isNaN(amount)||amount<=0) { showToast('名前と金額を入力してください'); return; }
+  if (!memberIds.length) { showToast('対象メンバーを選択してください'); return; }
+  const btn = document.querySelector('[data-action="add-expense"]');
+  btn.disabled=true; btn.textContent='追加中...';
+  const {data:ex, error} = await sb.from('expenses').insert({event_id:currentEventId, name, amount, payer_id:payerId}).select().single();
+  if (error) { btn.disabled=false; btn.textContent='追加'; showToast('エラーが発生しました'); return; }
+  await sb.from('expense_members').insert(memberIds.map(mid=>({expense_id:ex.id, member_id:mid})));
+  btn.disabled=false; btn.textContent='追加';
+  closeModal('addExpenseModal');
+  await loadExpenses();
+}
+
+async function deleteExpense(id) {
+  await sb.from('expenses').delete().eq('id', id);
+  await loadExpenses();
+}
+
+function renderExpenses() {
+  const ev       = eventCache[currentEventId]?.event;
+  const members  = eventCache[currentEventId]?.members || [];
+  const expenses = eventCache[currentEventId]?.expenses || [];
+  const el = document.getElementById('tabExpenses');
+  if (!ev) { el.innerHTML='<div class="loading">読み込み中...</div>'; return; }
+  const total = expenses.reduce((s,e)=>s+e.amount,0);
+  const per   = members.length ? Math.ceil(total/members.length) : 0;
+  let html = '<div class="stats-grid"><div class="stat-card"><div class="stat-label">合計金額</div><div class="stat-val">¥'+total.toLocaleString()+'</div></div><div class="stat-card"><div class="stat-label">1人あたり</div><div class="stat-val">¥'+per.toLocaleString()+'</div></div></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><p class="section-title" style="margin:0">支出一覧</p><button class="delete-btn-inline" style="background:rgba(240,85,85,.1);color:var(--danger)" data-action="delete-event" data-id="'+ev.id+'">イベント削除</button></div>';
+  if (!expenses.length) {
+    html += '<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">支出がありません<br>＋ ボタンから追加</div></div>';
+  } else {
+    html += expenses.map(ex => {
+      const payer = members.find(m=>m.id===ex.payer_id);
+      const exMembers = ex.expense_members||[];
+      return '<div class="expense-item"><div class="expense-info"><div class="expense-name">'+ex.name+'</div><div class="expense-payer">💳 '+(payer?.name||'不明')+' · '+exMembers.length+'名で割り勘</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0"><div class="expense-amount">¥'+ex.amount.toLocaleString()+'</div><button class="delete-btn-inline" data-action="delete-expense" data-id="'+ex.id+'">削除</button></div></div>';
+    }).join('');
+  }
+  el.innerHTML = html;
+}
+
+// ── Balance & Settlement ─────────────────
+function calcBalances() {
+  const members  = eventCache[currentEventId]?.members || [];
+  const expenses = eventCache[currentEventId]?.expenses || [];
+  const paid={}, owed={};
+  members.forEach(m=>{ paid[m.id]=0; owed[m.id]=0; });
+  expenses.forEach(ex=>{
+    if (paid[ex.payer_id]!==undefined) paid[ex.payer_id]+=ex.amount;
+    const exMemberIds = (ex.expense_members||[]).map(r=>r.member_id);
+    const share = ex.amount / (exMemberIds.length||1);
+    exMemberIds.forEach(id=>{ if(owed[id]!==undefined) owed[id]+=share; });
+  });
+  const balance={};
+  members.forEach(m=>{ balance[m.id]=paid[m.id]-owed[m.id]; });
+  return balance;
+}
+
+function renderBalances() {
+  const members = eventCache[currentEventId]?.members || [];
+  const el = document.getElementById('tabBalances');
+  const balance = calcBalances();
+  el.innerHTML = '<div class="section-title">各自の収支</div><div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px 16px">'+
+    members.map(m=>{
+      const b=Math.round(balance[m.id]);
+      const cls=b>0?'pos':b<0?'neg':'zero';
+      return '<div class="balance-row"><div class="balance-name"><div class="avatar" style="width:28px;height:28px;font-size:11px;background:'+m.color+'22;color:'+m.color+'">'+m.name[0]+'</div>'+m.name+'</div><div class="balance-val '+cls+'">'+(b>0?'+':'')+'¥'+b.toLocaleString()+'</div></div>';
+    }).join('')+
     '</div><p style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">+ 受け取り / − 支払い</p>';
 }
-function calcTransactions(ev){
-  const balance=calcBalances(ev);
-  const d=ev.members.filter(id=>balance[id]<-0.5).map(id=>({id,val:balance[id]})).sort((a,b)=>a.val-b.val);
-  const c=ev.members.filter(id=>balance[id]>0.5).map(id=>({id,val:balance[id]})).sort((a,b)=>b.val-a.val);
+
+function calcTransactions() {
+  const members = eventCache[currentEventId]?.members || [];
+  const balance = calcBalances();
+  const d = members.filter(m=>balance[m.id]<-0.5).map(m=>({id:m.id,val:balance[m.id]})).sort((a,b)=>a.val-b.val);
+  const c = members.filter(m=>balance[m.id]>0.5 ).map(m=>({id:m.id,val:balance[m.id]})).sort((a,b)=>b.val-a.val);
   const tx=[];let di=0,ci=0;
   while(di<d.length&&ci<c.length){
     const amt=Math.min(-d[di].val,c[ci].val);
@@ -539,80 +713,158 @@ function calcTransactions(ev){
   }
   return tx;
 }
-function renderSettlement(){
-  const g=cg(),ev=ce();const el=document.getElementById('tabSettlement');if(!ev)return;
-  const tx=calcTransactions(ev);
-  if(!tx.length){el.innerHTML='<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">精算が不要です！</div></div>';return;}
-  el.innerHTML='<div class="section-title">送金リスト</div><div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px 16px">'+
-    tx.map(t=>{const from=g.members.find(m=>m.id===t.from);const to=g.members.find(m=>m.id===t.to);return '<div class="settlement-item"><div class="avatar" style="background:'+from?.color+'22;color:'+from?.color+'">'+from?.name[0]+'</div><span style="font-size:13px;font-weight:600;flex:1">'+from?.name+' → '+to?.name+'</span><div class="settlement-amount">¥'+t.amount.toLocaleString()+'</div></div>';}).join('')+
+
+function renderSettlement() {
+  const members = eventCache[currentEventId]?.members || [];
+  const tx = calcTransactions();
+  const el = document.getElementById('tabSettlement');
+  if (!tx.length) { el.innerHTML='<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">精算が不要です！</div></div>'; return; }
+  const mn = id => members.find(m=>m.id===id);
+  el.innerHTML = '<div class="section-title">送金リスト</div><div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px 16px">'+
+    tx.map(t=>{
+      const from=mn(t.from), to=mn(t.to);
+      return '<div class="settlement-item"><div class="avatar" style="background:'+from?.color+'22;color:'+from?.color+'">'+from?.name[0]+'</div><span style="font-size:13px;font-weight:600;flex:1">'+from?.name+' → '+to?.name+'</span><div class="settlement-amount">¥'+t.amount.toLocaleString()+'</div></div>';
+    }).join('')+
     '</div><p style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">最小の取引回数で精算します</p>';
 }
 
-function buildInviteUrl(code){return location.origin+location.pathname+'#group='+code;}
-function renderGroupInviteSection(){
-  const g=cg();const el=document.getElementById('groupInviteSection');if(!g)return;
-  const hasShare=!!navigator.share;
-  el.innerHTML='<div class="invite-code-box"><div class="invite-code-label">グループコード</div><div class="invite-code-text">'+g.code+'</div><div style="font-size:11px;color:var(--text3)">このコードをメンバーに共有してください</div></div><button type="button" class="btn-share" data-action="copy-invite" data-code="'+g.code+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>招待リンクをコピー</button>'+(hasShare?'<button type="button" class="btn-share" data-action="share-invite" data-code="'+g.code+'" style="margin-top:8px;background:rgba(78,205,196,.1);border-color:rgba(78,205,196,.4);color:var(--accent3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>共有する</button>':'')+
+// ── Invite ───────────────────────────────
+function buildInviteUrl(code) { return location.origin+location.pathname+'#group='+code; }
+
+function renderGroupInviteSection() {
+  const g = groupCache[currentGroupId]?.group;
+  const el = document.getElementById('groupInviteSection');
+  if (!g) return;
+  const hasShare = !!navigator.share;
+  el.innerHTML = '<div class="invite-code-box"><div class="invite-code-label">グループコード</div><div class="invite-code-text">'+g.code+'</div><div style="font-size:11px;color:var(--text3)">このコードをメンバーに共有してください</div></div>'+
+    '<button type="button" class="btn-share" data-action="copy-invite" data-code="'+g.code+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>招待リンクをコピー</button>'+
+    (hasShare?'<button type="button" class="btn-share" data-action="share-invite" data-code="'+g.code+'" style="margin-top:8px;background:rgba(78,205,196,.1);border-color:rgba(78,205,196,.4);color:var(--accent3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>共有する</button>':'')+
     '<button type="button" class="btn-danger" data-action="regenerate-invite" style="margin-top:8px;font-size:12px;padding:10px">コードを再生成</button>';
 }
-function regenerateCode(){const g=cg();if(!g)return;g.code=genCode();save();renderGroupInviteSection();showToast('🔄 コードを再生成しました');}
-function copyInviteLink(code){const url=buildInviteUrl(code);navigator.clipboard.writeText(url).then(()=>showToast('📋 リンクをコピーしました')).catch(()=>{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 リンクをコピーしました');});}
-function shareInviteLink(code){const g=cg();navigator.share({title:'ワリカン - '+(g?.name||''),text:'グループ「'+g?.name+'」に招待します！コード: '+code,url:buildInviteUrl(code)}).catch(()=>{});}
 
-function renderJoinBannerHome(code){
-  const el=document.getElementById('joinBannerHome');if(!el)return;
-  el.innerHTML='<div class="join-banner"><div class="join-banner-title">🎉 グループへの招待</div><div class="join-banner-sub">コード <strong style="color:var(--accent);font-family:\'DM Mono\',monospace;letter-spacing:2px">'+code+'</strong></div><button type="button" class="btn-primary" style="margin-top:0" data-action="open-join-modal" data-code="'+code+'">参加する</button></div>';
+async function regenerateCode() {
+  const {error} = await sb.from('groups').update({code:genCode()}).eq('id', currentGroupId);
+  if (error) { showToast('エラーが発生しました'); return; }
+  const {data} = await sb.from('groups').select('*').eq('id', currentGroupId).single();
+  groupCache[currentGroupId].group = data;
+  renderGroupInviteSection();
+  showToast('🔄 コードを再生成しました');
 }
-function openJoinGroupModal(code){
-  const g=state.groups.find(x=>x.code===code);
-  document.getElementById('joinGroupContent').innerHTML='<p style="font-size:13px;color:var(--text2);margin-bottom:16px">'+(g?'グループ「<strong>'+g.name+'</strong>」に参加します':'コード <strong style="color:var(--accent)">'+code+'</strong> のグループに参加します')+'</p><div class="form-group"><label class="form-label">あなたの名前</label><input class="form-input" id="joinName" placeholder="例：山田" type="text"></div><input type="hidden" id="joinCode" value="'+code+'"><button type="button" class="btn-primary" data-action="join-group">参加する</button>';
+
+function copyInviteLink(code) {
+  const url=buildInviteUrl(code);
+  navigator.clipboard.writeText(url).then(()=>showToast('📋 リンクをコピーしました')).catch(()=>{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 リンクをコピーしました');});
+}
+function shareInviteLink(code) {
+  const g=groupCache[currentGroupId]?.group;
+  navigator.share({title:'ワリカン - '+(g?.name||''),text:'グループ「'+g?.name+'」に招待します！',url:buildInviteUrl(code)}).catch(()=>{});
+}
+
+function renderJoinBannerHome(code) {
+  const el=document.getElementById('joinBannerHome');if(!el)return;
+  el.innerHTML='<div class="join-banner"><div class="join-banner-title">🎉 グループへの招待</div><div class="join-banner-sub">コード <strong style="color:var(--accent);letter-spacing:2px">'+code+'</strong></div><button type="button" class="btn-primary" style="margin-top:0" data-action="open-join-modal" data-code="'+code+'">参加する</button></div>';
+}
+
+async function homeJoin() {
+  const code = document.getElementById('homeJoinCode').value.trim().toUpperCase();
+  if (code.length < 6) { showToast('6文字のコードを入力してください'); return; }
+  openJoinGroupModal(code);
+}
+
+async function openJoinGroupModal(code) {
+  const {data:groups} = await sb.from('groups').select('*').eq('code', code);
+  const g = groups?.[0];
+  document.getElementById('joinGroupContent').innerHTML =
+    '<p style="font-size:13px;color:var(--text2);margin-bottom:16px">'+(g?'グループ「<strong>'+g.name+'</strong>」に参加します':'グループが見つかりません')+'</p>'+
+    (g?'<div class="form-group"><label class="form-label">あなたの名前</label><input class="form-input" id="joinName" placeholder="例：山田" type="text"></div><input type="hidden" id="joinCode" value="'+code+'"><button type="button" class="btn-primary" data-action="join-group">参加する</button>':'');
   openModal('joinGroupModal');
 }
-function joinGroup(){
+
+async function joinGroup() {
   const name=document.getElementById('joinName')?.value.trim();
   const code=document.getElementById('joinCode')?.value;
-  if(!name){showToast('名前を入力してください');return;}
-  const g=state.groups.find(x=>x.code===code);
-  if(!g){showToast('グループが見つかりません');return;}
-  if(g.members.find(m=>m.name===name)){showToast('「'+name+'」はすでに登録済みです');return;}
-  g.members.push({id:g.nextMemberId++,name,color:COLORS[g.members.length%COLORS.length]});
-  save();closeModal('joinGroupModal');
+  if (!name) { showToast('名前を入力してください'); return; }
+  const {data:groups} = await sb.from('groups').select('*').eq('code', code);
+  const g = groups?.[0];
+  if (!g) { showToast('グループが見つかりません'); return; }
+  const {data:existing} = await sb.from('members').select('id').eq('group_id', g.id).eq('name', name);
+  if (existing?.length) { showToast('「'+name+'」はすでに登録済みです'); return; }
+  const {data:mems} = await sb.from('members').select('id').eq('group_id', g.id);
+  const color = COLORS[(mems?.length||0) % COLORS.length];
+  await sb.from('members').insert({group_id:g.id, name, color});
+  closeModal('joinGroupModal');
   history.replaceState(null,'',location.pathname);
   document.getElementById('joinBannerHome').innerHTML='';
+  const codeInput = document.getElementById('homeJoinCode');
+  if (codeInput) codeInput.value='';
   showToast('✅ '+name+' さんが参加しました');
+  groupCache[g.id]={group:g,members:[],events:[]};
   openGroup(g.id);
 }
 
-function openMemo(){
-  const g=cg(),ev=ce();if(!ev||!g)return;
-  const total=ev.expenses.reduce((s,e)=>s+e.amount,0);
-  const balance=calcBalances(ev);const tx=calcTransactions(ev);
-  const mn=id=>g.members.find(m=>m.id===id)?.name||'?';
-  const sep='─'.repeat(28);
-  const lines=[
+// ── Memo ─────────────────────────────────
+async function openMemo() {
+  const g       = groupCache[currentGroupId]?.group;
+  const ev      = eventCache[currentEventId]?.event;
+  const members = eventCache[currentEventId]?.members || [];
+  const expenses= eventCache[currentEventId]?.expenses || [];
+  if (!ev||!g) return;
+  const total   = expenses.reduce((s,e)=>s+e.amount,0);
+  const balance = calcBalances();
+  const tx      = calcTransactions();
+  const mn      = id => members.find(m=>m.id===id)?.name||'?';
+  const sep     = '─'.repeat(28);
+  const lines   = [
     '【'+g.name+' / '+ev.name+'】',
     '日付：'+(ev.date||'未設定'),
-    '参加者：'+ev.members.map(mn).join('、'),
+    '参加者：'+members.map(m=>m.name).join('、'),
     '',sep,'■ 支出一覧',sep,
-    ...(ev.expenses.length?ev.expenses.flatMap(ex=>[ex.name,'  金額：¥'+ex.amount.toLocaleString()+'　支払：'+mn(ex.payerId),'  対象：'+ex.members.map(mn).join('・')]):['（支出なし）']),
+    ...(expenses.length?expenses.flatMap(ex=>[ex.name,'  金額：¥'+ex.amount.toLocaleString()+'　支払：'+mn(ex.payer_id),'  対象：'+(ex.expense_members||[]).map(r=>mn(r.member_id)).join('・')]):['（支出なし）']),
     sep,'合計：¥'+total.toLocaleString(),
     '',sep,'■ 収支',sep,
-    ...ev.members.map(id=>{const b=Math.round(balance[id]);return mn(id)+'：'+(b>=0?'+':'')+'¥'+b.toLocaleString();}),
+    ...members.map(m=>{const b=Math.round(balance[m.id]);return m.name+'：'+(b>=0?'+':'')+'¥'+b.toLocaleString();}),
     '',sep,'■ 精算（送金リスト）',sep,
     ...(tx.length?tx.map(t=>mn(t.from)+' → '+mn(t.to)+'　¥'+t.amount.toLocaleString()):['精算不要'])
   ];
-  document.getElementById('memoText').value=lines.join('\n');openModal('memoModal');
+  document.getElementById('memoText').value=lines.join('\n');
+  openModal('memoModal');
 }
-function copyMemo(){const text=document.getElementById('memoText').value;navigator.clipboard.writeText(text).then(()=>showToast('📋 メモをコピーしました')).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 メモをコピーしました');});}
+function copyMemo() {
+  const text=document.getElementById('memoText').value;
+  navigator.clipboard.writeText(text).then(()=>showToast('📋 メモをコピーしました')).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 メモをコピーしました');});
+}
 
+// ── Helpers ──────────────────────────────
 function memberCheckHtml(m,checked){return '<div class="member-check '+(checked?'selected':'')+'" data-id="'+m.id+'"><div class="check-dot"></div><span class="check-name">'+m.name+'</span></div>';}
-function selectedIds(gridId){return [...document.querySelectorAll('#'+gridId+' .member-check.selected')].map(el=>+el.dataset.id);}
+function selectedIds(gridId){return [...document.querySelectorAll('#'+gridId+' .member-check.selected')].map(el=>el.dataset.id);}
 function showToast(msg){let el=document.getElementById('appToast');if(!el){el=document.createElement('div');el.id='appToast';el.className='toast';document.body.appendChild(el);}el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
 
-const hashParams=new URLSearchParams(location.hash.replace('#',''));
-const inviteCode=hashParams.get('group');
-if(inviteCode){navigate('home');setTimeout(()=>renderJoinBannerHome(inviteCode),0);}
-else{navigate('home');}
+// ── Init ─────────────────────────────────
+async function init() {
+  const hashParams = new URLSearchParams(location.hash.replace('#',''));
+  const inviteCode = hashParams.get('group');
+  if (inviteCode) {
+    navigate('home');
+    setTimeout(()=>renderJoinBannerHome(inviteCode),0);
+  } else {
+    navigate('home');
+  }
+  // イベントページを開く際にメンバーもロード
+  const origOpenEvent = openEvent;
+  window.openEvent = async function(id) {
+    currentEventId = id;
+    currentTab = 'expenses';
+    // グループメンバーが未ロードの場合はロード
+    if (!groupCache[currentGroupId]?.members?.length) {
+      await loadMembers();
+    }
+    await loadEventMembers();
+    await loadExpenses();
+    navigate('event');
+  };
+}
+
+init();
 </script>
 
 </body>
